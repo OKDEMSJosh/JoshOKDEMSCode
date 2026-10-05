@@ -1,0 +1,11 @@
+select 
+u.myv_van_id,
+p2v.state_code,
+p2v.voterbase_id,
+from demsoksp.commons.HD_100_Universe U
+
+join democrats.crosswalks_ok.personid_to_vanid p2i
+on U.myv_van_id = p2i.myv_van_id
+
+join democrats.crosswalks_ok.vbase_to_personid p2v
+on p2i.person_id = p2v.person_id
