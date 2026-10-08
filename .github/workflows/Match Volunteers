@@ -1,0 +1,32 @@
+Create or replace table demsoksp.commons.MunsonVol10082026Pull as 
+
+SELECT 
+  FORMAT('%02d', ROW_NUMBER() OVER (ORDER BY myc.myv_van_id)) AS matchback_id,
+  'OK' AS state_code,
+  myc.myv_van_id AS VoterFileVANID,
+  myc.first_name,
+  myc.middle_name,
+  myc.last_name,
+  myc.suffix,
+  FORMAT_DATETIME(
+    '%m/%d/%Y',
+    DATETIME(myc.datetime_created, 'America/Chicago')
+  ) AS Date_Created,
+  ad.address,
+  ad.city,
+  ad.zip,
+  phones.phone_number,
+  email.email
+FROM `demsoksp.vansync.person_records_myc` AS myc
+
+LEFT JOIN `demsoksp.vansync.contacts_addresses_myc` AS ad
+  ON ad.contacts_address_id = myc.contacts_address_id
+
+LEFT JOIN `demsoksp.vansync.contacts_phones_myc` AS phones
+  ON phones.contacts_phone_id = myc.phone_id
+
+LEFT JOIN `demsoksp.vansync.contacts_emails_myc` AS email
+  ON email.myc_van_id = myc.myv_van_id
+  AND email.state_code = myc.state_code
+
+WHERE myc.person_committee_id = '117824'
