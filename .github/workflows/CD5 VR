@@ -1,0 +1,20 @@
+WITH Combined AS (
+  SELECT
+    *,
+    CASE
+      WHEN COUNT(DISTINCT source_code) OVER (PARTITION BY person_id) > 1
+        THEN 'Both'
+      ELSE source_code
+    END AS updated_source_code
+  FROM `demsoksp.commons.VRComboMatcher`
+)
+
+SELECT
+  m.updated_source_code AS source_code,
+  COUNT(DISTINCT m.person_id) AS people_count
+FROM Combined m
+JOIN `democrats.analytics_ok.person` p
+  ON p.person_id = m.person_id
+    Where p.us_cong_district_latest = '005'
+GROUP BY source_code
+ORDER BY people_count DESC;
